@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Dev Toolbox</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <h1 class="header__title">Dev Toolbox</h1>
+  </header>
+
+  <main class="menu">
+    <section class="section">
+      <h2 class="section__label">Storage</h2>
+      <ul class="list">
+        <li>
+          <button id="clear-idb" class="list-item" type="button">
+            <span class="list-item__icon" aria-hidden="true">🗄️</span>
+            <span class="list-item__label">Limpar IndexedDB</span>
+          </button>
+        </li>
+        <li>
+          <button id="clear-site-data" class="list-item" type="button">
+            <span class="list-item__icon" aria-hidden="true">💾</span>
+            <span class="list-item__label">Limpar storage (sem cookies)</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2 class="section__label">GitHub</h2>
+      <ul class="list">
+        <li>
+          <button id="gen-mr" class="list-item" type="button">
+            <span class="list-item__icon" aria-hidden="true">🔀</span>
+            <span class="list-item__label">Copiar MR da issue</span>
+          </button>
+        </li>
+        <li>
+          <button id="gen-branch" class="list-item" type="button">
+            <span class="list-item__icon" aria-hidden="true">🏷️</span>
+            <span class="list-item__label">Copiar prefixo de branch</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="status" class="status" role="status" aria-live="polite" hidden></footer>
+  <script src="popup.js"></script>
+</body>
+</html>
