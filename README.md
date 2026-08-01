@@ -1,6 +1,6 @@
 # Dev Toolbox
 
-Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de desenvolvimento: limpar storage do site atual e copiar textos de MR/branch a partir de issues do GitHub.
+Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de desenvolvimento: limpar storage do site atual e copiar textos de PR/branch a partir de issues do GitHub.
 
 ## Funcionalidades
 
@@ -17,15 +17,15 @@ Requer uma aba aberta em uma issue: `github.com/{owner}/{repo}/issues/{id}`.
 
 | Comando | Descrição |
 |---------|-----------|
-| **Copiar MR da issue** | Copia título e descrição formatados para merge request. |
-| **Copiar prefixo de branch** | Copia prefixo no formato `stage-{initials}_{issueId}`. |
+| **Copiar PR da issue** | Copia título e descrição formatados para pull request. |
+| **Copiar prefixo de branch** | Copia prefixo no formato `stage-{initials}{issueId}`. |
 
 #### Exemplos
 
 Repo `meu-backend`, issue `#42`:
 
-- **MR:** `MB-42 | Título da issue` + link markdown
-- **Branch:** `stage-mb_42`
+- **PR:** `MB-42 | Título da issue` + link markdown
+- **Branch:** `stage-mb42`
 
 Regras de iniciais do repo:
 
