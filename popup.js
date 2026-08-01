@@ -2,7 +2,7 @@ const GITHUB_ISSUE_REGEX = /github\.com\/([^/]+)\/([^/]+)\/issues\/(\d+)/;
 
 document.getElementById("clear-idb").addEventListener("click", clearIndexedDB);
 document.getElementById("clear-site-data").addEventListener("click", clearAllSiteData);
-document.getElementById("gen-mr").addEventListener("click", generateMrText);
+document.getElementById("gen-pr").addEventListener("click", generatePrText);
 document.getElementById("gen-branch").addEventListener("click", generateBranchPrefix);
 
 const SITE_DATA_TO_REMOVE = {
@@ -116,14 +116,14 @@ function parseGitHubIssue(url) {
 
 function getBranchPrefix(repoName, issueId) {
   const initials = getRepoInitials(repoName).toLowerCase();
-  return `stage-${initials}_${issueId}`;
+  return `stage-${initials}${issueId}`;
 }
 
 /**
- * 2) Gera título + descrição do MR a partir de uma issue do GitHub
+ * 2) Gera título + descrição do PR a partir de uma issue do GitHub
  * e copia tudo formatado para o clipboard.
  */
-async function generateMrText() {
+async function generatePrText() {
   try {
     const tab = await getActiveTab();
     if (!tab?.url) throw new Error("Aba sem URL válida.");
@@ -158,14 +158,14 @@ async function generateMrText() {
     const text = `${code} | ${issueTitle}\n\n[${code}](${issueUrl})`;
 
     await navigator.clipboard.writeText(text);
-    showStatus("MR copiado ✅");
+    showStatus("PR copiado ✅");
   } catch (err) {
     showStatus(`Erro: ${err.message}`, true);
   }
 }
 
 /**
- * Gera prefixo de branch (stage-{initials}_{issueId}) a partir de uma issue do GitHub.
+ * Gera prefixo de branch (stage-{initials}{issueId}) a partir de uma issue do GitHub.
  */
 async function generateBranchPrefix() {
   try {
