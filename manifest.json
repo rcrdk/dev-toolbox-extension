@@ -3,6 +3,9 @@
   "name": "Dev Toolbox",
   "description": "Limpa IndexedDB do domínio atual e gera título/descrição de MR a partir de issues do GitHub.",
   "version": "1.0",
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "Dev Toolbox",
@@ -17,6 +20,7 @@
     "48": "icon48.png",
     "128": "icon128.png"
   },
-  "permissions": ["browsingData", "activeTab", "scripting", "tabs"],
-  "host_permissions": ["https://github.com/*"]
+  "permissions": ["browsingData", "activeTab", "scripting", "tabs", "cookies"],
+  "host_permissions": ["https://github.com/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
 }
