@@ -1,0 +1,35 @@
+<!-- Simplified variant used to generate icon16.png: bolder handle, fewer details,
+     less padding so the shape stays legible at toolbar size. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4584c"/>
+      <stop offset="0.55" stop-color="#dc372c"/>
+      <stop offset="1" stop-color="#ad1c15"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7c70"/>
+      <stop offset="1" stop-color="#e33b30"/>
+    </linearGradient>
+    <clipPath id="bodyClip">
+      <rect x="4" y="38" width="120" height="82" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <path d="M42 50 V32 a10 10 0 0 1 10 -10 h24 a10 10 0 0 1 10 10 v18"
+        fill="none" stroke="#141414" stroke-width="17"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="4" y="38" width="120" height="82" rx="12" fill="url(#body)"/>
+
+  <g clip-path="url(#bodyClip)">
+    <rect x="4" y="38" width="120" height="26" fill="url(#lid)"/>
+    <rect x="4" y="80" width="120" height="16" fill="#ffffff"/>
+    <rect x="4" y="96" width="120" height="7" fill="#a9bac7"/>
+  </g>
+
+  <rect x="50" y="50" width="28" height="26" rx="5" fill="#eef2f5"/>
+  <rect x="57" y="57" width="14" height="12" rx="3" fill="#5f6a71"/>
+
+  <rect x="5" y="39" width="118" height="80" rx="11" fill="none" stroke="#7d100a" stroke-width="3" opacity="0.55"/>
+</svg>

@@ -109,10 +109,14 @@ dev-toolbox-extension/
 ├── popup.html       # Estrutura do popup
 ├── popup.css        # Estilos (Chrome / Material tokens, light/dark)
 ├── popup.js         # Lógica dos comandos
+├── icon.svg         # Fonte vetorial dos ícones 48/128
+├── icon16.svg       # Fonte vetorial simplificada do ícone 16
 ├── icon16.png
 ├── icon48.png
 └── icon128.png
 ```
+
+Os PNGs são gerados a partir dos SVGs (renderizados em 1024px e reduzidos com Lanczos).
 
 ## Desenvolvimento
 
