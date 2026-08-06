@@ -16,7 +16,6 @@ const SITE_DATA_TO_REMOVE = {
   indexedDB: true,
   localStorage: true,
   serviceWorkers: true,
-  webSQL: true,
 };
 
 async function getActiveTab() {
