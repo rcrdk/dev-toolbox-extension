@@ -30,8 +30,6 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  letter-spacing: -0.03em;
-  -webkit-font-smoothing: antialiased;
 }
 
 html,
@@ -45,6 +43,7 @@ body {
   font-family: system-ui, sans-serif;
   font-size: 13px;
   line-height: 1.4;
+  letter-spacing: -0.03em;
   background: var(--surface);
   color: var(--on-surface);
   -webkit-font-smoothing: antialiased;
