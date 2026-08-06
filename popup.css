@@ -130,6 +130,12 @@ body {
   min-width: 0;
 }
 
+.list-item__label code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
 .field {
   padding: 4px 16px 12px;
 }

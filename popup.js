@@ -1,4 +1,5 @@
 const GITHUB_ISSUE_REGEX = /github\.com\/([^/]+)\/([^/]+)\/issues\/(\d+)/;
+const GITHUB_PANE_ISSUE_REGEX = /^([^|]+)\|([^|]+)\|(\d+)$/;
 
 const SITE_DATA_TO_REMOVE = {
   cache: true,
@@ -10,6 +11,9 @@ const SITE_DATA_TO_REMOVE = {
 };
 
 const CLOSE_DELAY_MS = 600;
+
+// Sufixo fixo: trocado à mão depois de colar.
+const BRANCH_NAME_PLACEHOLDER = "replace_name";
 
 const statusEl = document.getElementById("status");
 const cookieKeyEl = document.getElementById("test-cookie-key");
@@ -236,56 +240,127 @@ async function clearTestCookie(tab) {
   return `${cookieName} ${state} · IndexedDB limpo · ${origin}`;
 }
 
+// Iniciais das duas primeiras palavras do nome do repo: "hero-desktop" → "hd".
 function getRepoInitials(repoName) {
   const parts = repoName.split(/[-_]/).filter(Boolean);
   if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toLowerCase();
   }
-  return repoName.slice(0, 2).toUpperCase();
+  return repoName.slice(0, 2).toLowerCase();
 }
 
-function getBranchPrefix(repoName, issueId) {
-  const initials = getRepoInitials(repoName).toLowerCase();
-  return `stage-${initials}${issueId}`;
+function getBranchName(repoName, issueId) {
+  return `${getRepoInitials(repoName)}/issue-${issueId}/${BRANCH_NAME_PLACEHOLDER}`;
+}
+
+// Board de project abre a issue num painel lateral: a URL não tem o path
+// /issues/:id, e sim ?pane=issue&issue=owner|repo|number (com | encodado).
+function parseProjectPaneIssue(tabUrl) {
+  let url;
+  try {
+    url = new URL(tabUrl);
+  } catch {
+    return null;
+  }
+
+  if (url.hostname !== "github.com") return null;
+  if (url.searchParams.get("pane") !== "issue") return null;
+
+  const match = (url.searchParams.get("issue") ?? "").match(GITHUB_PANE_ISSUE_REGEX);
+  if (!match) return null;
+
+  const [, owner, repo, issueId] = match;
+  return { owner, repo, issueId, inPane: true };
 }
 
 function requireGitHubIssue(tabUrl) {
   const match = tabUrl.match(GITHUB_ISSUE_REGEX);
-  if (!match) throw new Error("Abra uma issue do GitHub.");
-  const [, owner, repo, issueId] = match;
-  return { owner, repo, issueId };
+  if (match) {
+    const [, owner, repo, issueId] = match;
+    return { owner, repo, issueId, inPane: false };
+  }
+
+  const paneIssue = parseProjectPaneIssue(tabUrl);
+  if (paneIssue) return paneIssue;
+
+  throw new Error("Abra uma issue do GitHub (página ou painel do project).");
 }
 
-async function generatePrText(tab) {
-  const { owner, repo, issueId } = requireGitHubIssue(tab.url);
-
+async function readIssueTitle(tabId, { inPane = false } = {}) {
   const [{ result: issueTitle }] = await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    func: () => {
-      const el =
-        document.querySelector("bdi.js-issue-title") ||
-        document.querySelector('[data-testid="issue-title"]') ||
-        document.querySelector("h1");
-      if (el) return el.textContent.trim();
-      return document.title.split("·")[0].trim();
+    target: { tabId },
+    args: [inPane],
+    func: (fromPane) => {
+      const TITLE_SELECTORS = [
+        '[data-testid="issue-title"]',
+        "bdi.js-issue-title",
+        "bdi.markdown-title",
+        "h1",
+        "h2",
+      ];
+      const PANE_SELECTORS = [
+        '[data-testid="side-panel"]',
+        '[data-testid="issue-viewer-container"]',
+        '[role="complementary"]',
+        '[role="dialog"]',
+      ];
+
+      // No painel, document.title é o nome do project — só serve o DOM do painel.
+      const roots = fromPane
+        ? PANE_SELECTORS.map((selector) => document.querySelector(selector)).filter(Boolean)
+        : [document];
+
+      for (const root of roots) {
+        for (const selector of TITLE_SELECTORS) {
+          const text = root.querySelector(selector)?.textContent.trim();
+          // Alguns títulos vêm com o número da issue colado no fim.
+          if (text) return text.replace(/\s*#\d+\s*$/, "");
+        }
+      }
+
+      return fromPane ? null : document.title.split("·")[0].trim() || null;
     },
   });
 
-  if (!issueTitle) throw new Error("Não foi possível ler o título da issue.");
+  if (!issueTitle) {
+    throw new Error(
+      inPane
+        ? "Não foi possível ler o título no painel do project."
+        : "Não foi possível ler o título da issue."
+    );
+  }
+  return issueTitle;
+}
 
-  const code = `${getRepoInitials(repo)}-${issueId}`;
+async function generatePrText(tab) {
+  const { owner, repo, issueId, inPane } = requireGitHubIssue(tab.url);
+  const issueTitle = await readIssueTitle(tab.id, { inPane });
+
+  const code = `ISSUE-${issueId}`;
   const issueUrl = `https://github.com/${owner}/${repo}/issues/${issueId}`;
 
-  await navigator.clipboard.writeText(`${code} | ${issueTitle}\n\n[${code}](${issueUrl})`);
+  await navigator.clipboard.writeText(`${issueTitle}\n\n[${code}](${issueUrl})`);
   return "PR copiado ✅";
 }
 
-async function generateBranchPrefix(tab) {
-  const { repo, issueId } = requireGitHubIssue(tab.url);
-  const branchPrefix = getBranchPrefix(repo, issueId);
+// Só depende da URL: não precisa ler o DOM da issue.
+function buildBranchName(tabUrl) {
+  const { repo, issueId } = requireGitHubIssue(tabUrl);
+  return getBranchName(repo, issueId);
+}
 
-  await navigator.clipboard.writeText(branchPrefix);
-  return `Prefixo copiado · ${branchPrefix}`;
+async function copyBranchName(tab) {
+  const branchName = buildBranchName(tab.url);
+
+  await navigator.clipboard.writeText(branchName);
+  return `Branch copiada · ${branchName}`;
+}
+
+async function copyBranchSwitchCommand(tab) {
+  const branchName = buildBranchName(tab.url);
+
+  await navigator.clipboard.writeText(`git switch -c ${branchName}`);
+  return `Comando copiado · ${branchName}`;
 }
 
 document.getElementById("clear-idb").addEventListener("click", runAction(clearIndexedDB));
@@ -293,7 +368,10 @@ document.getElementById("clear-site-data").addEventListener("click", runAction(c
 setCookieButtonEl.addEventListener("click", runAction(setTestCookie));
 document.getElementById("clear-user-id").addEventListener("click", runAction(clearTestCookie));
 document.getElementById("gen-pr").addEventListener("click", runAction(generatePrText));
-document.getElementById("gen-branch").addEventListener("click", runAction(generateBranchPrefix));
+document.getElementById("gen-branch").addEventListener("click", runAction(copyBranchName));
+document
+  .getElementById("gen-branch-command")
+  .addEventListener("click", runAction(copyBranchSwitchCommand));
 
 cookieKeyEl.addEventListener("change", syncTestCookieForm);
 cookieValueEl.addEventListener("input", onTestCookieValueInput);
