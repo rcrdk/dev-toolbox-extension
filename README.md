@@ -1,6 +1,6 @@
 # 🧰 Dev Toolbox
 
-Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de desenvolvimento: limpar dados do site atual, testar overrides de usuário via cookie e copiar textos de PR/branch a partir de issues do GitHub.
+Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de desenvolvimento: limpar dados do site atual, testar overrides de usuário via cookie e copiar textos de pull request e nomes de branch a partir de issues do GitHub.
 
 ## ⚙️ Funcionalidades
 
@@ -30,24 +30,37 @@ O ícone da extensão mostra um badge vermelho com a contagem de overrides de co
 
 ### 🐙 GitHub
 
-Requer uma aba aberta em uma issue: `github.com/{owner}/{repo}/issues/{id}`.
+Requer uma aba com a issue aberta, em um dos dois formatos:
+
+- **Página da issue:** `github.com/{owner}/{repo}/issues/{id}`
+- **Painel lateral do project:** `github.com/orgs/{org}/projects/{n}?pane=issue&issue={owner}|{repo}|{id}`
+
+No painel, `owner`, `repo` e `id` saem do próprio parâmetro `issue` da URL — os botões de branch nem leem a página. O título do PR é lido do DOM do painel.
 
 | Comando | Descrição |
 |---------|-----------|
-| **Copiar PR da issue** | Copia título e descrição formatados para pull request. |
-| **Copiar prefixo de branch** | Copia prefixo no formato `stage-{initials}{issueId}`. |
+| **Copiar PR da issue** | Copia o título da issue + link markdown para o pull request. |
+| **Copiar nome da branch** | Copia `{initials}/issue-{issueId}/replace_name`. |
+| **Copiar `git switch -c` da branch** | Copia o mesmo nome já dentro de `git switch -c ...`. |
+
+As iniciais vêm das **duas primeiras palavras do nome do repo**, em minúsculas. `replace_name` é um placeholder fixo — troque à mão depois de colar.
 
 #### Exemplos
 
-Repo `meu-backend`, issue `#42`:
+Repo `hero-desktop`, issue `Hero Desktop` `#13`:
 
-- **PR:** `MB-42 | Título da issue` + link markdown
-- **Branch:** `stage-mb42`
+- **PR:** `Hero Desktop` + `[ISSUE-13](https://github.com/owner/hero-desktop/issues/13)`
+- **Branch:** `hd/issue-13/replace_name`
+- **Comando:** `git switch -c hd/issue-13/replace_name`
+
+Repo `hero-mobile`, issue `#16`:
+
+- **Branch:** `hm/issue-16/replace_name`
 
 Regras de iniciais do repo:
 
-- `meu-repo` → `MR`
-- `backend` → `BE`
+- `meu-repo` → `mr`
+- `backend` → `ba`
 
 ## 📦 Instalação
 
@@ -95,8 +108,9 @@ Funciona em **macOS**, **Windows**, **Linux** e **ChromeOS** — onde houver Chr
 | Contexto | Suportado |
 |----------|-----------|
 | URL `github.com/{owner}/{repo}/issues/{id}` | ✅ |
+| Painel de issue em project (`?pane=issue&issue=owner\|repo\|id`) | ✅ |
 | GitHub Enterprise (domínio próprio) | ❌ |
-| Pull requests, projects, outros paths | ❌ |
+| Pull requests, board sem painel aberto, outros paths | ❌ |
 
 O título da issue é lido do DOM da página; mudanças no layout do GitHub podem exigir ajuste nos seletores.
 

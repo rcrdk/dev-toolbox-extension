@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dev Toolbox",
-  "description": "Limpa IndexedDB do domínio atual e gera título/descrição de MR a partir de issues do GitHub.",
+  "description": "Limpa IndexedDB do domínio atual e gera título/descrição de PR e nomes de branch a partir de issues do GitHub.",
   "version": "1.0",
   "background": {
     "service_worker": "background.js"
