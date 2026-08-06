@@ -105,7 +105,7 @@ O título da issue é lido do DOM da página; mudanças no layout do GitHub pode
 1. Clique no ícone da extensão na barra do navegador.
 2. Escolha o comando no popup.
 3. O feedback aparece no rodapé do popup.
-4. Após uma ação bem-sucedida, o popup fecha sozinho depois de 1,5s.
+4. Após uma ação bem-sucedida, o popup fecha sozinho depois de 0,6s.
 
 Para comandos GitHub, abra a issue antes de usar a extensão.
 
