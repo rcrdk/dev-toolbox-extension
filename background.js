@@ -19,14 +19,15 @@ async function updateBadgeForTab(tabId, url) {
     }
 
     const origin = new URL(url).origin;
-    let count = 0;
-    for (const key of TEST_COOKIE_KEYS) {
-      const cookie = await chrome.cookies.get({ url: origin, name: key });
-      if (cookie?.value && /^\d+$/.test(cookie.value)) count++;
-    }
+    const cookies = await Promise.all(
+      TEST_COOKIE_KEYS.map((name) => chrome.cookies.get({ url: origin, name }))
+    );
+    const count = cookies.filter((cookie) => isTestCookieValue(cookie?.value)).length;
 
     await chrome.action.setBadgeText({ tabId, text: count > 0 ? String(count) : "" });
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: "#d93025" });
+    if (count > 0) {
+      await chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOR });
+    }
   } catch {
   }
 }
