@@ -98,7 +98,7 @@ async function clearAllSiteData() {
     await reloadHttpTab(tab);
 
     const overrideNote = overrideRemoved ? " · override removido" : "";
-    showStatus(`Storage limpo · cookies de sessão mantidos${overrideNote} · ${origin}`);
+    showStatus(`Dados do site limpos · cookies de sessão mantidos${overrideNote} · ${origin}`);
     closePopupAfterDelay();
   } catch (err) {
     showStatus(`Erro: ${err.message}`, true);
