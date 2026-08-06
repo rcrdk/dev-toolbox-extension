@@ -207,6 +207,21 @@ body {
   flex: 0 0 auto;
 }
 
+.list-item:disabled,
+.field__button:disabled,
+.field__input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.list-item:disabled:hover {
+  background: transparent;
+}
+
+.field__button:disabled:hover {
+  background: var(--surface-hover);
+}
+
 .field__hint {
   margin: 8px 0 0;
   font-size: 11px;
