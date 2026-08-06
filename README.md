@@ -1,6 +1,6 @@
 # 🧰 Dev Toolbox
 
-Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de desenvolvimento: limpar storage do site atual, testar overrides de usuário via cookie e copiar textos de PR/branch a partir de issues do GitHub.
+Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de desenvolvimento: limpar dados do site atual, testar overrides de usuário via cookie e copiar textos de PR/branch a partir de issues do GitHub.
 
 ## ⚙️ Funcionalidades
 
@@ -9,7 +9,7 @@ Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de de
 | Comando | Descrição |
 |---------|-----------|
 | **Limpar IndexedDB** | Remove IndexedDB da origin da aba ativa e redireciona a página (evita dialog de reenvio de formulário). |
-| **Limpar storage (sem cookies de sessão)** | Remove IndexedDB, localStorage, cache, Cache Storage, service workers, file systems e WebSQL. Mantém cookies de sessão. Remove `@DEV:USER_ID_OVERRIDE` na origin da aba (se permitido). Limpa `sessionStorage` via script e recarrega a página. |
+| **Limpar dados do site (sem cookies de sessão)** | Remove IndexedDB, localStorage, cache, Cache Storage, service workers e file systems. Mantém cookies de sessão. Remove `@DEV:USER_ID_OVERRIDE` na origin da aba (se permitido). Limpa `sessionStorage` via script e recarrega a página. |
 
 ### 🍪 Test userId
 
