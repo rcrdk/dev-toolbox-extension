@@ -333,13 +333,11 @@ async function readIssueTitle(tabId, { inPane = false } = {}) {
 }
 
 async function generatePrText(tab) {
-  const { owner, repo, issueId, inPane } = requireGitHubIssue(tab.url);
+  const { issueId, inPane } = requireGitHubIssue(tab.url);
   const issueTitle = await readIssueTitle(tab.id, { inPane });
 
-  const code = `ISSUE-${issueId}`;
-  const issueUrl = `https://github.com/${owner}/${repo}/issues/${issueId}`;
-
-  await navigator.clipboard.writeText(`${issueTitle}\n\n[${code}](${issueUrl})`);
+  // "Closes #id" faz o GitHub fechar a issue quando o PR é mergeado.
+  await navigator.clipboard.writeText(`${issueTitle}\n\nCloses #${issueId}`);
   return "PR copiado ✅";
 }
 

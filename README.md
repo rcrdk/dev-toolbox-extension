@@ -39,7 +39,7 @@ No painel, `owner`, `repo` e `id` saem do próprio parâmetro `issue` da URL —
 
 | Comando | Descrição |
 |---------|-----------|
-| **Copiar PR da issue** | Copia o título da issue + link markdown para o pull request. |
+| **Copiar PR da issue** | Copia o título da issue + `Closes #{issueId}`, que vincula o PR à issue e a fecha no merge. |
 | **Copiar nome da branch** | Copia `{initials}/issue-{issueId}/replace_name`. |
 | **Copiar `git switch -c` da branch** | Copia o mesmo nome já dentro de `git switch -c ...`. |
 
@@ -49,7 +49,7 @@ As iniciais vêm das **duas primeiras palavras do nome do repo**, em minúsculas
 
 Repo `hero-desktop`, issue `Hero Desktop` `#13`:
 
-- **PR:** `Hero Desktop` + `[ISSUE-13](https://github.com/owner/hero-desktop/issues/13)`
+- **PR:** `Hero Desktop` + `Closes #13`
 - **Branch:** `hd/issue-13/replace_name`
 - **Comando:** `git switch -c hd/issue-13/replace_name`
 
