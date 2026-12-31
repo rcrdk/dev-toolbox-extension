@@ -1,24 +1,20 @@
-importScripts("shared-constants.js");
-
-function getOriginPermissionPattern(url) {
-  return `${new URL(url).origin}/*`;
-}
+importScripts("shared-constants.js", "url-utils.js");
 
 async function updateBadgeForTab(tabId, url) {
   try {
-    if (!url || !url.startsWith("http")) {
+    const origin = getHttpOrigin(url);
+    if (!origin) {
       await chrome.action.setBadgeText({ tabId, text: "" });
       return;
     }
 
-    const pattern = getOriginPermissionPattern(url);
+    const pattern = getOriginPermissionPattern(origin);
     const granted = await chrome.permissions.contains({ origins: [pattern] });
     if (!granted) {
       await chrome.action.setBadgeText({ tabId, text: "" });
       return;
     }
 
-    const origin = new URL(url).origin;
     const cookies = await Promise.all(
       TEST_COOKIE_KEYS.map((name) => chrome.cookies.get({ url: origin, name }))
     );
@@ -28,7 +24,8 @@ async function updateBadgeForTab(tabId, url) {
     if (count > 0) {
       await chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOR });
     }
-  } catch {
+  } catch (err) {
+    console.warn("Não foi possível atualizar o badge:", err);
   }
 }
 

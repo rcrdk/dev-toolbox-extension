@@ -46,6 +46,7 @@
           pattern="[0-9]*"
           maxlength="4"
           placeholder="ex.: 1234"
+          aria-describedby="status"
         />
         <div class="field__actions">
           <button id="set-user-id" class="field__button" type="button">Definir</button>
@@ -81,6 +82,7 @@
 
   <footer id="status" class="status" role="status" aria-live="polite" hidden></footer>
   <script src="shared-constants.js"></script>
+  <script src="url-utils.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

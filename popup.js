@@ -1,6 +1,3 @@
-const GITHUB_ISSUE_REGEX = /github\.com\/([^/]+)\/([^/]+)\/issues\/(\d+)/;
-const GITHUB_PANE_ISSUE_REGEX = /^([^|]+)\|([^|]+)\|(\d+)$/;
-
 const SITE_DATA_TO_REMOVE = {
   cache: true,
   cacheStorage: true,
@@ -11,9 +8,6 @@ const SITE_DATA_TO_REMOVE = {
 };
 
 const CLOSE_DELAY_MS = 600;
-
-// Sufixo fixo: trocado à mão depois de colar.
-const BRANCH_NAME_PLACEHOLDER = "replace_name";
 
 const statusEl = document.getElementById("status");
 const cookieKeyEl = document.getElementById("test-cookie-key");
@@ -50,7 +44,9 @@ function runAction(handler) {
 
     try {
       const tab = await getActiveTab();
-      if (!tab?.url) throw new Error("Aba sem URL válida.");
+      if (!tab?.url) {
+        throw new Error("não foi possível ler o endereço. A página precisa ser http(s) e estar carregada.");
+      }
 
       showStatus(await handler(tab));
       setTimeout(() => window.close(), CLOSE_DELAY_MS);
@@ -62,16 +58,6 @@ function runAction(handler) {
   };
 }
 
-function getHttpOrigin(tabUrl) {
-  try {
-    const url = new URL(tabUrl);
-    if (!url.protocol.startsWith("http")) return null;
-    return url.origin;
-  } catch {
-    return null;
-  }
-}
-
 function requireHttpOrigin(tabUrl) {
   const origin = getHttpOrigin(tabUrl);
   if (!origin) throw new Error("Só funciona em páginas http(s).");
@@ -79,12 +65,12 @@ function requireHttpOrigin(tabUrl) {
 }
 
 function hasOriginPermission(origin) {
-  return chrome.permissions.contains({ origins: [`${origin}/*`] });
+  return chrome.permissions.contains({ origins: [getOriginPermissionPattern(origin)] });
 }
 
 async function requestOriginPermission(origin) {
   if (await hasOriginPermission(origin)) return true;
-  return chrome.permissions.request({ origins: [`${origin}/*`] });
+  return chrome.permissions.request({ origins: [getOriginPermissionPattern(origin)] });
 }
 
 async function readTestCookie(origin, cookieName) {
@@ -92,35 +78,58 @@ async function readTestCookie(origin, cookieName) {
   return cookie?.value ?? null;
 }
 
-async function clearIndexedDBAndRedirect(origin, tab) {
+// Abrir a mesma URL evita o aviso de reenvio de formulário, mas com "#" o
+// navegador só rola até a âncora, sem recarregar.
+async function refreshTab(tab) {
+  if (tab.url.includes("#")) await chrome.tabs.reload(tab.id);
+  else await chrome.tabs.update(tab.id, { url: tab.url });
+}
+
+async function clearIndexedDBAndRefresh(origin, tab) {
   await chrome.browsingData.remove({ origins: [origin] }, { indexedDB: true });
-  await chrome.tabs.update(tab.id, { url: tab.url });
+  await refreshTab(tab);
 }
 
 async function clearIndexedDB(tab) {
   const origin = requireHttpOrigin(tab.url);
-  await clearIndexedDBAndRedirect(origin, tab);
+  await clearIndexedDBAndRefresh(origin, tab);
   return `IndexedDB limpo · ${origin}`;
+}
+
+// Falha em páginas onde o Chrome não roda scripts, como a de erro de conexão.
+async function clearSessionStorage(tabId) {
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => sessionStorage.clear(),
+    });
+    return true;
+  } catch (err) {
+    console.warn("sessionStorage não foi limpo:", err);
+    return false;
+  }
 }
 
 async function clearAllSiteData(tab) {
   const origin = requireHttpOrigin(tab.url);
 
   await chrome.browsingData.remove({ origins: [origin] }, SITE_DATA_TO_REMOVE);
+  const sessionStorageCleared = await clearSessionStorage(tab.id);
 
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    func: () => sessionStorage.clear(),
-  });
-
-  const overrideRemoved = await removeTestCookie(origin, getSelectedTestCookieKey());
+  // Não pede permissão depois de apagar os dados. Sem ela, só "Limpar" remove o override.
+  const canAccessCookies = await hasOriginPermission(origin);
+  const overrideRemoved =
+    canAccessCookies && (await removeTestCookie(origin, getSelectedTestCookieKey()));
   if (overrideRemoved) setTestCookieValueInput("");
-  await updateOverrideBadge(tab.id, origin);
 
   await chrome.tabs.reload(tab.id);
 
+  if (!sessionStorageCleared) {
+    throw new Error("não foi possível limpar o sessionStorage. Os outros dados foram limpos.");
+  }
+
   const overrideNote = overrideRemoved ? " · override removido" : "";
-  return `Dados do site limpos · cookies de sessão mantidos${overrideNote} · ${origin}`;
+  return `Dados do site limpos · cookies mantidos${overrideNote} · ${origin}`;
 }
 
 function getSelectedTestCookieKey() {
@@ -134,6 +143,7 @@ function setTestCookieValueInput(value) {
 
 function setTestCookieValueError(hasError) {
   cookieValueEl.classList.toggle("field__input--error", hasError);
+  cookieValueEl.setAttribute("aria-invalid", String(hasError));
   cookieValueLabelEl.classList.toggle("field__label--error", hasError);
 }
 
@@ -164,37 +174,12 @@ async function syncTestCookieForm() {
 
     const value = await readTestCookie(origin, getSelectedTestCookieKey());
     setTestCookieValueInput(isTestCookieValue(value) ? value : "");
-  } catch {
+  } catch (err) {
+    console.warn("Não foi possível ler o cookie de override:", err);
   }
 }
 
-async function updateOverrideBadge(tabId, origin) {
-  try {
-    if (!(await hasOriginPermission(origin))) {
-      await chrome.action.setBadgeText({ tabId, text: "" });
-      return;
-    }
-
-    const values = await Promise.all(
-      TEST_COOKIE_KEYS.map((key) => readTestCookie(origin, key))
-    );
-    const count = values.filter(isTestCookieValue).length;
-
-    await chrome.action.setBadgeText({ tabId, text: count > 0 ? String(count) : "" });
-    if (count > 0) {
-      await chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOR });
-    }
-  } catch {
-  }
-}
-
-async function removeTestCookie(origin, cookieName, { requirePermission = false } = {}) {
-  const granted = await requestOriginPermission(origin);
-  if (!granted) {
-    if (requirePermission) throw new Error("Permissão negada.");
-    return false;
-  }
-
+async function removeTestCookie(origin, cookieName) {
   const removed = await chrome.cookies.remove({ url: origin, name: cookieName });
   return Boolean(removed);
 }
@@ -218,8 +203,7 @@ async function setTestCookie(tab) {
   });
   if (!cookie) throw new Error("Não foi possível definir o cookie.");
 
-  await updateOverrideBadge(tab.id, origin);
-  await clearIndexedDBAndRedirect(origin, tab);
+  await clearIndexedDBAndRefresh(origin, tab);
 
   return `${cookieName}=${cookieValue} · IndexedDB limpo · ${origin}`;
 }
@@ -228,62 +212,23 @@ async function clearTestCookie(tab) {
   const origin = requireHttpOrigin(tab.url);
   const cookieName = getSelectedTestCookieKey();
 
-  const removed = await removeTestCookie(origin, cookieName, {
-    requirePermission: true,
-  });
+  if (!(await requestOriginPermission(origin))) {
+    throw new Error("Permissão negada.");
+  }
+
+  const removed = await removeTestCookie(origin, cookieName);
 
   setTestCookieValueInput("");
-  await updateOverrideBadge(tab.id, origin);
-  await clearIndexedDBAndRedirect(origin, tab);
+  await clearIndexedDBAndRefresh(origin, tab);
 
   const state = removed ? "removido" : "não encontrado";
   return `${cookieName} ${state} · IndexedDB limpo · ${origin}`;
 }
 
-// Iniciais das duas primeiras palavras do nome do repo: "hero-desktop" → "hd".
-function getRepoInitials(repoName) {
-  const parts = repoName.split(/[-_]/).filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toLowerCase();
-  }
-  return repoName.slice(0, 2).toLowerCase();
-}
-
-function getBranchName(repoName, issueId) {
-  return `${getRepoInitials(repoName)}/issue-${issueId}/${BRANCH_NAME_PLACEHOLDER}`;
-}
-
-// Board de project abre a issue num painel lateral: a URL não tem o path
-// /issues/:id, e sim ?pane=issue&issue=owner|repo|number (com | encodado).
-function parseProjectPaneIssue(tabUrl) {
-  let url;
-  try {
-    url = new URL(tabUrl);
-  } catch {
-    return null;
-  }
-
-  if (url.hostname !== "github.com") return null;
-  if (url.searchParams.get("pane") !== "issue") return null;
-
-  const match = (url.searchParams.get("issue") ?? "").match(GITHUB_PANE_ISSUE_REGEX);
-  if (!match) return null;
-
-  const [, owner, repo, issueId] = match;
-  return { owner, repo, issueId, inPane: true };
-}
-
 function requireGitHubIssue(tabUrl) {
-  const match = tabUrl.match(GITHUB_ISSUE_REGEX);
-  if (match) {
-    const [, owner, repo, issueId] = match;
-    return { owner, repo, issueId, inPane: false };
-  }
-
-  const paneIssue = parseProjectPaneIssue(tabUrl);
-  if (paneIssue) return paneIssue;
-
-  throw new Error("Abra uma issue do GitHub (página ou painel do project).");
+  const issue = parseGitHubIssue(tabUrl);
+  if (!issue) throw new Error("Abra uma issue do GitHub (página ou painel do project).");
+  return issue;
 }
 
 async function readIssueTitle(tabId, { inPane = false } = {}) {
