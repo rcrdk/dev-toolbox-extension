@@ -8,7 +8,7 @@ Public Chromium extension with everyday development tasks: clear the current sit
 
 - **Language**: JavaScript, HTML, and CSS, with no build step
 - **Platform**: Chrome extension, Manifest V3
-- **Tests**: Node.js test runner, in `tests/`. It covers only the shared functions, loaded through `node:vm`
+- **Tests**: Node.js test runner, in `tests/`. It covers the shared functions, loaded through `node:vm`, and the interface texts
 - **Package manager**: none. There is no `package.json`, lint, or typecheck. Do not add one without asking
 - **GitHub account**: `rcrdk`
 
@@ -23,7 +23,7 @@ Public Chromium extension with everyday development tasks: clear the current sit
 
 - Files are classic scripts, not modules, so shared code is global. TypeScript and React rules do not apply.
 - Two spaces, double quotes, and semicolons.
-- Interface texts are in Brazilian Portuguese. The README is in English.
+- Every interface text exists in English and Brazilian Portuguese, in `_locales/`. Change both in the same commit. English is the default, and the README is in English.
 - `docs/popup-light.png` and `docs/popup-dark.png` show the popup in the README. Update both when its look changes.
 - No inline scripts, because the extension's content security policy blocks them.
 - Ask for access to a site only when a command needs it, and without the port, because cookies ignore ports. Adding a permission to `manifest.json` needs approval and a new row in the README table.
