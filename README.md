@@ -166,3 +166,7 @@ node --test tests/*.spec.mjs
 Após alterar arquivos, clique em **Recarregar** em `chrome://extensions` na página da extensão. Alterações em `background.js` exigem esse mesmo passo — o service worker não recarrega sozinho.
 
 Popup segue as práticas de UI do Chrome: list items, seções, suporte a `prefers-color-scheme` e scripts externos (CSP).
+
+## Licença
+
+[MIT](LICENSE). Os arquivos do agent-kit em `.claude/` mantêm as licenças listadas nos [créditos](.claude/skills/rcrdk-licenses.md).
