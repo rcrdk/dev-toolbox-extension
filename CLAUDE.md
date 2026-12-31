@@ -25,4 +25,4 @@ To try a change, open `chrome://extensions`, load this folder with **Load unpack
 
 ## Docs
 
-- [README.md](README.md): features, permissions, and installation, in Portuguese
+- [README.md](README.md): features, permissions, and installation
