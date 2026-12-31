@@ -75,7 +75,7 @@ The extension has no access to any site when you install it. It asks for one sit
 
 ## 🛠 Development
 
-The 29 tests run with Node.js, with nothing to install:
+The 31 tests run with Node.js, with nothing to install:
 
 ```bash
 node --test tests/*.spec.mjs

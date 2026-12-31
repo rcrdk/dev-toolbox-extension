@@ -8,7 +8,7 @@ Public Chromium extension with everyday development tasks: clear the current sit
 
 - **Language**: JavaScript, HTML, and CSS, with no build step
 - **Platform**: Chrome extension, Manifest V3
-- **Tests**: Node.js test runner, in `tests/`. It covers the shared functions, loaded through `node:vm`, and the interface texts
+- **Tests**: Node.js test runner, in `tests/`. It covers the shared functions, loaded through `node:vm`, the interface texts, and the removal of the test cookie
 - **Package manager**: none. There is no `package.json`, lint, or typecheck. Do not add one without asking
 - **GitHub account**: `rcrdk`
 

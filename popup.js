@@ -186,7 +186,10 @@ async function syncTestCookieForm() {
   }
 }
 
+// "remove" gives the same answer when there is no cookie, so look for it first.
 async function removeTestCookie(origin, cookieName) {
+  if ((await readTestCookie(origin, cookieName)) === null) return false;
+
   const removed = await chrome.cookies.remove({ url: origin, name: cookieName });
   return Boolean(removed);
 }
