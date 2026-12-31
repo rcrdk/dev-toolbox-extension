@@ -1,0 +1,98 @@
+{
+  "htmlLang": {
+    "message": "en"
+  },
+  "extensionDescription": {
+    "message": "Clears the current site's data, tests user overrides through a cookie, and copies PR texts and branch names from GitHub issues."
+  },
+  "clearIndexedDb": {
+    "message": "Clear IndexedDB and refresh the page"
+  },
+  "clearSiteData": {
+    "message": "Clear site data and refresh the page"
+  },
+  "testCookies": {
+    "message": "Test cookies"
+  },
+  "cookieValue": {
+    "message": "Value:"
+  },
+  "cookieValuePlaceholder": {
+    "message": "e.g. 1234"
+  },
+  "setCookie": {
+    "message": "Set"
+  },
+  "clearCookie": {
+    "message": "Clear"
+  },
+  "copyPr": {
+    "message": "Copy PR text from the issue"
+  },
+  "copyBranch": {
+    "message": "Copy branch name"
+  },
+  "copyBranchCommandStart": {
+    "message": "Copy"
+  },
+  "copyBranchCommandEnd": {
+    "message": "command"
+  },
+  "error": {
+    "message": "Error: $1"
+  },
+  "addressError": {
+    "message": "could not read the address. The page must be http(s) and loaded."
+  },
+  "httpOnlyError": {
+    "message": "This only works on http(s) pages."
+  },
+  "sessionStorageError": {
+    "message": "could not clear sessionStorage. The other data was cleared."
+  },
+  "invalidNumberError": {
+    "message": "Enter a whole number."
+  },
+  "permissionDeniedError": {
+    "message": "Permission denied."
+  },
+  "setCookieError": {
+    "message": "Could not set the cookie."
+  },
+  "openIssueError": {
+    "message": "Open a GitHub issue (its page or the project panel)."
+  },
+  "panelTitleError": {
+    "message": "Could not read the title in the project panel."
+  },
+  "issueTitleError": {
+    "message": "Could not read the issue title."
+  },
+  "indexedDbCleared": {
+    "message": "IndexedDB cleared · $1"
+  },
+  "siteDataCleared": {
+    "message": "Site data cleared · cookies kept · $1"
+  },
+  "siteDataAndOverrideCleared": {
+    "message": "Site data cleared · cookies kept · override removed · $1"
+  },
+  "cookieSet": {
+    "message": "$1=$2 · IndexedDB cleared · $3"
+  },
+  "cookieRemoved": {
+    "message": "$1 removed · IndexedDB cleared · $2"
+  },
+  "cookieNotFound": {
+    "message": "$1 not found · IndexedDB cleared · $2"
+  },
+  "prCopied": {
+    "message": "PR text copied ✅"
+  },
+  "branchCopied": {
+    "message": "Branch copied · $1"
+  },
+  "branchCommandCopied": {
+    "message": "Command copied · $1"
+  }
+}

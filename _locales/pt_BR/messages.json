@@ -1,0 +1,98 @@
+{
+  "htmlLang": {
+    "message": "pt-BR"
+  },
+  "extensionDescription": {
+    "message": "Limpa dados do site atual, testa overrides de usuário via cookie e copia textos de PR e nomes de branch de issues do GitHub."
+  },
+  "clearIndexedDb": {
+    "message": "Limpar IndexedDB e atualizar a página"
+  },
+  "clearSiteData": {
+    "message": "Limpar dados do site e atualizar a página"
+  },
+  "testCookies": {
+    "message": "Cookies de teste"
+  },
+  "cookieValue": {
+    "message": "Valor:"
+  },
+  "cookieValuePlaceholder": {
+    "message": "ex.: 1234"
+  },
+  "setCookie": {
+    "message": "Definir"
+  },
+  "clearCookie": {
+    "message": "Limpar"
+  },
+  "copyPr": {
+    "message": "Copiar PR da issue"
+  },
+  "copyBranch": {
+    "message": "Copiar nome da branch"
+  },
+  "copyBranchCommandStart": {
+    "message": "Copiar"
+  },
+  "copyBranchCommandEnd": {
+    "message": "da branch"
+  },
+  "error": {
+    "message": "Erro: $1"
+  },
+  "addressError": {
+    "message": "não foi possível ler o endereço. A página precisa ser http(s) e estar carregada."
+  },
+  "httpOnlyError": {
+    "message": "Só funciona em páginas http(s)."
+  },
+  "sessionStorageError": {
+    "message": "não foi possível limpar o sessionStorage. Os outros dados foram limpos."
+  },
+  "invalidNumberError": {
+    "message": "Informe um número inteiro."
+  },
+  "permissionDeniedError": {
+    "message": "Permissão negada."
+  },
+  "setCookieError": {
+    "message": "Não foi possível definir o cookie."
+  },
+  "openIssueError": {
+    "message": "Abra uma issue do GitHub (página ou painel do project)."
+  },
+  "panelTitleError": {
+    "message": "Não foi possível ler o título no painel do project."
+  },
+  "issueTitleError": {
+    "message": "Não foi possível ler o título da issue."
+  },
+  "indexedDbCleared": {
+    "message": "IndexedDB limpo · $1"
+  },
+  "siteDataCleared": {
+    "message": "Dados do site limpos · cookies mantidos · $1"
+  },
+  "siteDataAndOverrideCleared": {
+    "message": "Dados do site limpos · cookies mantidos · override removido · $1"
+  },
+  "cookieSet": {
+    "message": "$1=$2 · IndexedDB limpo · $3"
+  },
+  "cookieRemoved": {
+    "message": "$1 removido · IndexedDB limpo · $2"
+  },
+  "cookieNotFound": {
+    "message": "$1 não encontrado · IndexedDB limpo · $2"
+  },
+  "prCopied": {
+    "message": "PR copiado ✅"
+  },
+  "branchCopied": {
+    "message": "Branch copiada · $1"
+  },
+  "branchCommandCopied": {
+    "message": "Comando copiado · $1"
+  }
+}

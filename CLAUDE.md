@@ -10,7 +10,7 @@ There is nothing to install:
 
 ```bash
 for file in *.js; do node --check "$file"; done  # Syntax
-node --test tests/*.spec.mjs                      # Tests of the shared functions
+node --test tests/*.spec.mjs                      # Tests of the shared functions and texts
 ```
 
 To try a change, open `chrome://extensions`, load this folder with **Load unpacked**, and click **Reload** after each edit.
@@ -19,6 +19,7 @@ To try a change, open `chrome://extensions`, load this folder with **Load unpack
 
 - `manifest.json`: permissions and entry points
 - `popup.html`, `popup.css`, `popup.js`: interface and commands
+- `_locales/`: interface texts, in English and Brazilian Portuguese
 - `background.js`: badge of active overrides
 - `shared-constants.js`: constants used by the popup and the service worker
 - `url-utils.js`: URL parsing and branch names, used by both and covered by `tests/`

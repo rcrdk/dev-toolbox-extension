@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="color-scheme" content="light dark" />
@@ -18,26 +18,26 @@
         <li>
           <button id="clear-idb" class="list-item" type="button">
             <span class="list-item__icon" aria-hidden="true">🗄️</span>
-            <span class="list-item__label">Limpar IndexedDB e atualizar a página</span>
+            <span class="list-item__label" data-i18n="clearIndexedDb"></span>
           </button>
         </li>
         <li>
           <button id="clear-site-data" class="list-item" type="button">
             <span class="list-item__icon" aria-hidden="true">💾</span>
-            <span class="list-item__label">Limpar dados do site e atualizar a página</span>
+            <span class="list-item__label" data-i18n="clearSiteData"></span>
           </button>
         </li>
       </ul>
     </section>
 
     <section class="section">
-      <h2 class="section__label">Cookies de teste</h2>
+      <h2 class="section__label" data-i18n="testCookies"></h2>
       <div class="field">
         <label class="field__label" for="test-cookie-key">Cookie:</label>
         <select id="test-cookie-key" class="field__input">
           <option value="@DEV:USER_ID_OVERRIDE">@DEV:USER_ID_OVERRIDE</option>
         </select>
-        <label id="test-cookie-value-label" class="field__label" for="test-cookie-value">Valor:</label>
+        <label id="test-cookie-value-label" class="field__label" for="test-cookie-value" data-i18n="cookieValue"></label>
         <input
           id="test-cookie-value"
           class="field__input"
@@ -45,12 +45,12 @@
           inputmode="numeric"
           pattern="[0-9]*"
           maxlength="4"
-          placeholder="ex.: 1234"
+          data-i18n-placeholder="cookieValuePlaceholder"
           aria-describedby="status"
         />
         <div class="field__actions">
-          <button id="set-user-id" class="field__button" type="button">Definir</button>
-          <button id="clear-user-id" class="field__button field__button--secondary" type="button">Limpar</button>
+          <button id="set-user-id" class="field__button" type="button" data-i18n="setCookie"></button>
+          <button id="clear-user-id" class="field__button field__button--secondary" type="button" data-i18n="clearCookie"></button>
         </div>
       </div>
     </section>
@@ -61,19 +61,19 @@
         <li>
           <button id="gen-pr" class="list-item" type="button">
             <span class="list-item__icon" aria-hidden="true">🔀</span>
-            <span class="list-item__label">Copiar PR da issue</span>
+            <span class="list-item__label" data-i18n="copyPr"></span>
           </button>
         </li>
         <li>
           <button id="gen-branch" class="list-item" type="button">
             <span class="list-item__icon" aria-hidden="true">🏷️</span>
-            <span class="list-item__label">Copiar nome da branch</span>
+            <span class="list-item__label" data-i18n="copyBranch"></span>
           </button>
         </li>
         <li>
           <button id="gen-branch-command" class="list-item" type="button">
             <span class="list-item__icon" aria-hidden="true">⌨️</span>
-            <span class="list-item__label">Copiar <code>git switch -c</code> da branch</span>
+            <span class="list-item__label"><span data-i18n="copyBranchCommandStart"></span> <code>git switch -c</code> <span data-i18n="copyBranchCommandEnd"></span></span>
           </button>
         </li>
       </ul>

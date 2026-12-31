@@ -16,6 +16,14 @@ const cookieValueLabelEl = document.getElementById("test-cookie-value-label");
 const setCookieButtonEl = document.getElementById("set-user-id");
 const controlEls = document.querySelectorAll("button, select, input");
 
+const t = (name, ...values) => chrome.i18n.getMessage(name, values);
+
+function translatePopup() {
+  document.documentElement.lang = t("htmlLang");
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  cookieValueEl.placeholder = t(cookieValueEl.dataset.i18nPlaceholder);
+}
+
 async function getActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   return tab;
@@ -45,13 +53,13 @@ function runAction(handler) {
     try {
       const tab = await getActiveTab();
       if (!tab?.url) {
-        throw new Error("não foi possível ler o endereço. A página precisa ser http(s) e estar carregada.");
+        throw new Error(t("addressError"));
       }
 
       showStatus(await handler(tab));
       setTimeout(() => window.close(), CLOSE_DELAY_MS);
     } catch (err) {
-      showStatus(`Erro: ${err.message}`, true);
+      showStatus(t("error", err.message), true);
       actionInFlight = false;
       setControlsDisabled(false);
     }
@@ -60,7 +68,7 @@ function runAction(handler) {
 
 function requireHttpOrigin(tabUrl) {
   const origin = getHttpOrigin(tabUrl);
-  if (!origin) throw new Error("Só funciona em páginas http(s).");
+  if (!origin) throw new Error(t("httpOnlyError"));
   return origin;
 }
 
@@ -93,7 +101,7 @@ async function clearIndexedDBAndRefresh(origin, tab) {
 async function clearIndexedDB(tab) {
   const origin = requireHttpOrigin(tab.url);
   await clearIndexedDBAndRefresh(origin, tab);
-  return `IndexedDB limpo · ${origin}`;
+  return t("indexedDbCleared", origin);
 }
 
 // Falha em páginas onde o Chrome não roda scripts, como a de erro de conexão.
@@ -125,11 +133,10 @@ async function clearAllSiteData(tab) {
   await chrome.tabs.reload(tab.id);
 
   if (!sessionStorageCleared) {
-    throw new Error("não foi possível limpar o sessionStorage. Os outros dados foram limpos.");
+    throw new Error(t("sessionStorageError"));
   }
 
-  const overrideNote = overrideRemoved ? " · override removido" : "";
-  return `Dados do site limpos · cookies mantidos${overrideNote} · ${origin}`;
+  return overrideRemoved ? t("siteDataAndOverrideCleared", origin) : t("siteDataCleared", origin);
 }
 
 function getSelectedTestCookieKey() {
@@ -156,7 +163,7 @@ function parseCookieIntegerValue(raw) {
   const trimmed = String(raw).trim();
   if (!TEST_COOKIE_VALUE_REGEX.test(trimmed)) {
     setTestCookieValueError(true);
-    throw new Error("Informe um número inteiro.");
+    throw new Error(t("invalidNumberError"));
   }
   return trimmed;
 }
@@ -190,7 +197,7 @@ async function setTestCookie(tab) {
   const cookieValue = parseCookieIntegerValue(cookieValueEl.value);
 
   if (!(await requestOriginPermission(origin))) {
-    throw new Error("Permissão negada.");
+    throw new Error(t("permissionDeniedError"));
   }
 
   const cookie = await chrome.cookies.set({
@@ -201,11 +208,11 @@ async function setTestCookie(tab) {
     sameSite: "lax",
     secure: origin.startsWith("https:"),
   });
-  if (!cookie) throw new Error("Não foi possível definir o cookie.");
+  if (!cookie) throw new Error(t("setCookieError"));
 
   await clearIndexedDBAndRefresh(origin, tab);
 
-  return `${cookieName}=${cookieValue} · IndexedDB limpo · ${origin}`;
+  return t("cookieSet", cookieName, cookieValue, origin);
 }
 
 async function clearTestCookie(tab) {
@@ -213,7 +220,7 @@ async function clearTestCookie(tab) {
   const cookieName = getSelectedTestCookieKey();
 
   if (!(await requestOriginPermission(origin))) {
-    throw new Error("Permissão negada.");
+    throw new Error(t("permissionDeniedError"));
   }
 
   const removed = await removeTestCookie(origin, cookieName);
@@ -221,13 +228,12 @@ async function clearTestCookie(tab) {
   setTestCookieValueInput("");
   await clearIndexedDBAndRefresh(origin, tab);
 
-  const state = removed ? "removido" : "não encontrado";
-  return `${cookieName} ${state} · IndexedDB limpo · ${origin}`;
+  return removed ? t("cookieRemoved", cookieName, origin) : t("cookieNotFound", cookieName, origin);
 }
 
 function requireGitHubIssue(tabUrl) {
   const issue = parseGitHubIssue(tabUrl);
-  if (!issue) throw new Error("Abra uma issue do GitHub (página ou painel do project).");
+  if (!issue) throw new Error(t("openIssueError"));
   return issue;
 }
 
@@ -268,11 +274,7 @@ async function readIssueTitle(tabId, { inPane = false } = {}) {
   });
 
   if (!issueTitle) {
-    throw new Error(
-      inPane
-        ? "Não foi possível ler o título no painel do project."
-        : "Não foi possível ler o título da issue."
-    );
+    throw new Error(inPane ? t("panelTitleError") : t("issueTitleError"));
   }
   return issueTitle;
 }
@@ -283,7 +285,7 @@ async function generatePrText(tab) {
 
   // "Closes #id" faz o GitHub fechar a issue quando o PR é mergeado.
   await navigator.clipboard.writeText(`${issueTitle}\n\nCloses #${issueId}`);
-  return "PR copiado ✅";
+  return t("prCopied");
 }
 
 // Só depende da URL: não precisa ler o DOM da issue.
@@ -296,14 +298,14 @@ async function copyBranchName(tab) {
   const branchName = buildBranchName(tab.url);
 
   await navigator.clipboard.writeText(branchName);
-  return `Branch copiada · ${branchName}`;
+  return t("branchCopied", branchName);
 }
 
 async function copyBranchSwitchCommand(tab) {
   const branchName = buildBranchName(tab.url);
 
   await navigator.clipboard.writeText(`git switch -c ${branchName}`);
-  return `Comando copiado · ${branchName}`;
+  return t("branchCommandCopied", branchName);
 }
 
 document.getElementById("clear-idb").addEventListener("click", runAction(clearIndexedDB));
@@ -322,4 +324,5 @@ cookieValueEl.addEventListener("keydown", (event) => {
   if (event.key === "Enter") setCookieButtonEl.click();
 });
 
+translatePopup();
 syncTestCookieForm();

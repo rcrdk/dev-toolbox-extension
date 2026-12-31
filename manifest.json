@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Dev Toolbox",
-  "description": "Limpa dados do site atual, testa overrides de usuário via cookie e copia textos de PR e nomes de branch de issues do GitHub.",
+  "default_locale": "en",
+  "description": "__MSG_extensionDescription__",
   "version": "1.0",
   "minimum_chrome_version": "102",
   "background": {

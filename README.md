@@ -15,7 +15,7 @@ It works in Chrome and other Chromium browsers. Plain JavaScript, with no depend
   <img alt="Dev Toolbox popup with the storage, test cookie and GitHub commands" src="docs/popup-light.png" width="368">
 </picture>
 
-> The popup is in Brazilian Portuguese.
+> The popup follows the language of your browser: Brazilian Portuguese, or English for all the others.
 
 ## ✨ What it does
 
@@ -75,7 +75,7 @@ The extension has no access to any site when you install it. It asks for one sit
 
 ## 🛠 Development
 
-The 25 tests run with Node.js, with nothing to install:
+The 29 tests run with Node.js, with nothing to install:
 
 ```bash
 node --test tests/*.spec.mjs
