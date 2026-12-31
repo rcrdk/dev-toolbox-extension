@@ -1,172 +1,88 @@
 # 🧰 Dev Toolbox
 
-Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de desenvolvimento: limpar dados do site atual, testar overrides de usuário via cookie e copiar textos de pull request e nomes de branch a partir de issues do GitHub.
+A browser extension for small tasks I repeat while developing: clear a site's data without deleting its cookies, test an app as another user, and turn a GitHub issue into a branch name or a pull request text.
 
-## ⚙️ Funcionalidades
+It works in Chrome and other Chromium browsers. Plain JavaScript, with no dependencies and no build step.
+
+![JavaScript](https://img.shields.io/badge/JavaScript-05122A?style=flat&logo=javascript&logoColor=F7DF1E)
+![HTML5](https://img.shields.io/badge/HTML5-05122A?style=flat&logo=html5&logoColor=E34F26)
+![CSS](https://img.shields.io/badge/CSS-05122A?style=flat&logo=css&logoColor=white)
+![Chrome Extension, Manifest V3](https://img.shields.io/badge/Chrome%20Extension%20MV3-05122A?style=flat&logo=googlechrome&logoColor=white)
+![Node.js test runner](https://img.shields.io/badge/Node.js%20test%20runner-05122A?style=flat&logo=nodedotjs&logoColor=5FA04E)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark.png">
+  <img alt="Dev Toolbox popup with the storage, test cookie and GitHub commands" src="docs/popup-light.png" width="368">
+</picture>
+
+> The popup is in Brazilian Portuguese.
+
+## ✨ What it does
 
 ### 🗄️ Storage
 
-| Comando | Descrição |
-|---------|-----------|
-| **Limpar IndexedDB** | Remove IndexedDB da origin da aba ativa e atualiza a página. |
-| **Limpar dados do site** | Remove IndexedDB, localStorage, sessionStorage, cache, Cache Storage, service workers e file systems, e recarrega a página. Mantém os cookies, menos `@DEV:USER_ID_OVERRIDE`, que sai se o site já tiver permissão. Não pede confirmação. |
+- **Clear IndexedDB** of the current site and refresh the page.
+- **Clear site data:** IndexedDB, local and session storage, caches, service workers and file systems. Cookies stay, except the test one below. It does not ask for confirmation.
 
-Manter os cookies não garante o login: apps que guardam o token no `localStorage` desconectam.
+### 🍪 Test as another user
 
-Se a página não carregou, como quando o servidor local está parado, o `sessionStorage` não pode ser limpo: o popup avisa e limpa o resto. Se o site ainda não tem permissão, o Chrome não informa o endereço da aba e nada é limpo.
+- Sets a `@DEV:USER_ID_OVERRIDE` cookie on the current site, clears IndexedDB and refreshes the page. Your app has to read this cookie, and should do so only in development.
+- A red badge on the icon shows when an override is active, so you do not forget it.
 
-### 🍪 Test userId
+### 🐙 GitHub issues
 
-Define o cookie `@DEV:USER_ID_OVERRIDE` na **origin da aba ativa** para testar server actions do Next.js com outro usuário. Na primeira vez em cada site, o Chrome pede permissão.
+With an issue open, on its own page or beside a project board, it copies:
 
-| Comando | Descrição |
-|---------|-----------|
-| **Definir** | Grava `@DEV:USER_ID_OVERRIDE`, limpa IndexedDB e atualiza a página. |
-| **Limpar** | Remove `@DEV:USER_ID_OVERRIDE`, limpa IndexedDB e atualiza a página. |
+| Command           | Result for issue #13 of `hero-desktop`  |
+| ----------------- | --------------------------------------- |
+| Pull request text | The issue title and `Closes #13`        |
+| Branch name       | `hd/issue-13/replace_name`              |
+| Branch command    | `git switch -c hd/issue-13/replace_name` |
 
-Abra a aba do app antes de usar. A mesma URL é aberta de novo após cada ação, o que evita o aviso de reenvio de formulário. Se ela tem `#`, a página é recarregada. O cookie é host-only (não compartilha entre subdomínios), mas vale para **todas as portas** do host: um override em `localhost:3000` também age em `localhost:4000`.
+`hd` comes from the repository name. Replace `replace_name` after pasting.
 
-O campo **Valor** aceita só dígitos (até 4, `0`–`9999`); caracteres inválidos são filtrados ao digitar. Ao tentar gravar um valor vazio ou não numérico, o campo e o rótulo ficam vermelhos.
+## 📦 Install
 
-### 🔴 Badge de overrides ativos
+1. Clone or download this repository.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the project folder.
 
-O ícone da extensão mostra um badge vermelho com a contagem de overrides de cookie aplicados na origin da aba ativa. Atualiza automaticamente ao trocar de aba, quando a página termina de carregar e sempre que o cookie de override muda — mesmo sem abrir o popup.
+It needs Chrome 102 or later, or another Chromium browser such as Edge, Brave, Opera or Arc. Firefox and Safari are not supported.
 
-### 🐙 GitHub
+## 🔐 Permissions
 
-Requer uma aba com a issue aberta, em um dos dois formatos:
+The extension has no access to any site when you install it. It asks for one site at a time, only when you use the test cookie.
 
-- **Página da issue:** `github.com/{owner}/{repo}/issues/{id}`
-- **Painel lateral do project:** `github.com/orgs/{org}/projects/{n}?pane=issue&issue={owner}|{repo}|{id}`
+| Permission                             | Why                                                       |
+| -------------------------------------- | --------------------------------------------------------- |
+| `browsingData`                         | Clear the data of the current site                        |
+| `activeTab`                            | Read the address of the tab, only after you open the popup |
+| `scripting`                            | Read the issue title and clear session storage            |
+| `cookies`                              | Set, remove and watch the test cookie                     |
+| `http://*/*`, `https://*/*` (optional) | Use the test cookie and the badge on the sites you allow  |
 
-No painel, `owner`, `repo` e `id` saem do próprio parâmetro `issue` da URL — os botões de branch nem leem a página. O título do PR é lido do DOM do painel.
+## 🧠 Technical decisions
 
-| Comando | Descrição |
-|---------|-----------|
-| **Copiar PR da issue** | Copia o título da issue + `Closes #{issueId}`, que vincula o PR à issue e a fecha no merge. |
-| **Copiar nome da branch** | Copia `{initials}/issue-{issueId}/replace_name`. |
-| **Copiar `git switch -c` da branch** | Copia o mesmo nome já dentro de `git switch -c ...`. |
+- **One action at a time.** Clearing data also reloads the tab, and two runs at once would conflict. All buttons are disabled while a command is running.
+- **The address before the page.** Branch names come from the issue's URL, so they do not break when GitHub changes its layout. Only the title is read from the page.
+- **Shared code without browser calls.** URL and branch rules live in one file, used by the popup and the service worker, and are tested without a browser.
 
-As iniciais vêm das **duas primeiras palavras do nome do repo**, em minúsculas. `replace_name` é um placeholder fixo — troque à mão depois de colar.
+## ⚠️ Good to know
 
-#### Exemplos
+- Clearing site data can still sign you out, if the app keeps its token in `localStorage`.
+- Cookies ignore ports: an override on `localhost:3000` also applies to `localhost:4000`.
+- GitHub Enterprise on its own domain is not supported.
 
-Repo `hero-desktop`, issue `Hero Desktop` `#13`:
+## 🛠 Development
 
-- **PR:** `Hero Desktop` + `Closes #13`
-- **Branch:** `hd/issue-13/replace_name`
-- **Comando:** `git switch -c hd/issue-13/replace_name`
-
-Repo `hero-mobile`, issue `#16`:
-
-- **Branch:** `hm/issue-16/replace_name`
-
-Regras de iniciais do repo:
-
-- `meu-repo` → `mr`
-- `backend` → `ba`
-- `.github` → `gi`
-
-## 📦 Instalação
-
-1. Clone ou baixe este repositório.
-2. Abra `chrome://extensions`.
-3. Ative **Modo do desenvolvedor**.
-4. Clique em **Carregar sem compactação** e selecione a pasta do projeto.
-
-### Outros navegadores Chromium
-
-O mesmo pacote funciona sem alterações em navegadores baseados em Chromium:
-
-| Navegador | Instalação |
-|-----------|------------|
-| **Google Chrome** | `chrome://extensions` |
-| **Microsoft Edge** | `edge://extensions` |
-| **Brave** | `brave://extensions` |
-| **Opera** | `opera://extensions` |
-| **Arc** | `arc://extensions` |
-
-## ✅ Compatibilidade
-
-### Navegadores
-
-| | Chrome / Edge / Brave / Opera | Firefox | Safari |
-|---|:---:|:---:|:---:|
-| Suporte | ✅ | ❌ | ❌ |
-
-Requer **Manifest V3** e as APIs `chrome.browsingData`, `chrome.scripting`, `chrome.tabs` e `chrome.cookies`. Navegadores Chromium recentes (Chrome **102+**) são suportados.
-
-### Sistemas operacionais
-
-Funciona em **macOS**, **Windows**, **Linux** e **ChromeOS** — onde houver Chrome ou outro navegador Chromium compatível.
-
-### Comandos de storage
-
-| Contexto | Suportado |
-|----------|-----------|
-| Páginas `http://` e `https://` | ✅ |
-| `chrome://`, `about:`, `file://`, Web Store | ❌ |
-| Limpeza por origin (domínio da aba ativa) | ✅ |
-
-### Comandos GitHub
-
-| Contexto | Suportado |
-|----------|-----------|
-| URL `github.com/{owner}/{repo}/issues/{id}` | ✅ |
-| Painel de issue em project (`?pane=issue&issue=owner\|repo\|id`) | ✅ |
-| GitHub Enterprise (domínio próprio) | ❌ |
-| Pull requests, board sem painel aberto, outros paths | ❌ |
-
-O título da issue é lido do DOM da página; mudanças no layout do GitHub podem exigir ajuste nos seletores.
-
-## 🚀 Uso
-
-1. Clique no ícone da extensão na barra do navegador.
-2. Escolha o comando no popup.
-3. O feedback aparece no rodapé do popup.
-4. Após uma ação bem-sucedida, o popup fecha sozinho depois de 0,6s.
-
-Para comandos GitHub, abra a issue antes de usar a extensão.
-
-## 🔐 Permissões
-
-| Permissão | Motivo |
-|-----------|--------|
-| `browsingData` | Limpar IndexedDB e outros dados por origin |
-| `activeTab` | Ler o endereço da aba ativa e executar script nela, só depois de abrir o popup |
-| `scripting` | Ler título da issue e limpar `sessionStorage` |
-| `cookies` | Definir/remover/observar o cookie `@DEV:USER_ID_OVERRIDE` |
-| `http://*/*`, `https://*/*` (opcional) | Cookie `@DEV:USER_ID_OVERRIDE` e badge — pedida por site ao usar, para todas as portas do host |
-
-## 📁 Estrutura do projeto
-
-```
-dev-toolbox-extension/
-├── manifest.json         # Manifest V3
-├── background.js         # Service worker (badge de overrides ativos)
-├── popup.html            # Estrutura do popup
-├── popup.css             # Estilos (Chrome / Material tokens, light/dark)
-├── popup.js              # Lógica dos comandos
-├── shared-constants.js   # Constantes compartilhadas entre popup e background
-├── url-utils.js          # Leitura de URLs e nomes de branch, compartilhada entre popup e background
-├── tests/                # Testes das funções compartilhadas
-├── icon16.png
-├── icon48.png
-└── icon128.png
-```
-
-## 🛠️ Desenvolvimento
-
-Os testes rodam com o Node.js, sem instalar nada:
+The 25 tests run with Node.js, with nothing to install:
 
 ```bash
 node --test tests/*.spec.mjs
 ```
 
-Após alterar arquivos, clique em **Recarregar** em `chrome://extensions` na página da extensão. Alterações em `background.js` exigem esse mesmo passo — o service worker não recarrega sozinho.
+After changing a file, click **Reload** on the extension's card in `chrome://extensions`.
 
-Popup segue as práticas de UI do Chrome: list items, seções, suporte a `prefers-color-scheme` e scripts externos (CSP).
+## 📄 License
 
-## Licença
-
-[MIT](LICENSE). Os arquivos do agent-kit em `.claude/` mantêm as licenças listadas nos [créditos](.claude/skills/rcrdk-licenses.md).
+[MIT](LICENSE). The agent-kit files in `.claude/` keep the licenses listed in [their credits](.claude/skills/rcrdk-licenses.md).
