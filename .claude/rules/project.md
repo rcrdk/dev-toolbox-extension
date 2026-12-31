@@ -8,7 +8,7 @@ Public Chromium extension with everyday development tasks: clear the current sit
 
 - **Language**: JavaScript, HTML, and CSS, with no build step
 - **Platform**: Chrome extension, Manifest V3
-- **Tests**: none configured. Skip test steps in the shared rules until a runner is added
+- **Tests**: Node.js test runner, in `tests/`. It covers only the shared functions, loaded through `node:vm`
 - **Package manager**: none. There is no `package.json`, lint, or typecheck. Do not add one without asking
 - **GitHub account**: `rcrdk`
 
@@ -16,7 +16,7 @@ Public Chromium extension with everyday development tasks: clear the current sit
 
 - `popup.html`, `popup.css`, and `popup.js`: the interface and every command.
 - `background.js`: service worker that keeps the badge of active overrides up to date.
-- `shared-constants.js`: loaded by the popup and by the service worker.
+- `shared-constants.js` and `url-utils.js`: loaded by the popup and by the service worker. `url-utils.js` has no `chrome` calls, so it can be tested.
 - Each command runs through `runAction`, which blocks a second action, shows the result, and closes the popup.
 
 ## Conventions
@@ -25,7 +25,7 @@ Public Chromium extension with everyday development tasks: clear the current sit
 - Two spaces, double quotes, and semicolons.
 - Interface texts and the README are in Brazilian Portuguese.
 - No inline scripts, because the extension's content security policy blocks them.
-- Ask for access to a site only when a command needs it. Adding a permission to `manifest.json` needs approval and a new row in the README table.
+- Ask for access to a site only when a command needs it, and without the port, because cookies ignore ports. Adding a permission to `manifest.json` needs approval and a new row in the README table.
 
 ## Domain terms
 

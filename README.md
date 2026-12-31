@@ -8,8 +8,12 @@ Extensão para navegadores Chromium (Manifest V3) com tarefas do dia a dia de de
 
 | Comando | Descrição |
 |---------|-----------|
-| **Limpar IndexedDB** | Remove IndexedDB da origin da aba ativa e redireciona a página (evita dialog de reenvio de formulário). |
-| **Limpar dados do site (sem cookies de sessão)** | Remove IndexedDB, localStorage, cache, Cache Storage, service workers e file systems. Mantém cookies de sessão. Remove `@DEV:USER_ID_OVERRIDE` na origin da aba (se permitido). Limpa `sessionStorage` via script e recarrega a página. |
+| **Limpar IndexedDB** | Remove IndexedDB da origin da aba ativa e atualiza a página. |
+| **Limpar dados do site** | Remove IndexedDB, localStorage, sessionStorage, cache, Cache Storage, service workers e file systems, e recarrega a página. Mantém os cookies, menos `@DEV:USER_ID_OVERRIDE`, que sai se o site já tiver permissão. Não pede confirmação. |
+
+Manter os cookies não garante o login: apps que guardam o token no `localStorage` desconectam.
+
+Se a página não carregou, como quando o servidor local está parado, o `sessionStorage` não pode ser limpo: o popup avisa e limpa o resto. Se o site ainda não tem permissão, o Chrome não informa o endereço da aba e nada é limpo.
 
 ### 🍪 Test userId
 
@@ -17,10 +21,10 @@ Define o cookie `@DEV:USER_ID_OVERRIDE` na **origin da aba ativa** para testar s
 
 | Comando | Descrição |
 |---------|-----------|
-| **Definir** | Grava `@DEV:USER_ID_OVERRIDE`, limpa IndexedDB e redireciona a página. |
-| **Limpar** | Remove `@DEV:USER_ID_OVERRIDE`, limpa IndexedDB e redireciona a página. |
+| **Definir** | Grava `@DEV:USER_ID_OVERRIDE`, limpa IndexedDB e atualiza a página. |
+| **Limpar** | Remove `@DEV:USER_ID_OVERRIDE`, limpa IndexedDB e atualiza a página. |
 
-Abra a aba do app antes de usar. A página é redirecionada para a mesma URL após cada ação. O cookie é host-only (não compartilha entre subdomínios).
+Abra a aba do app antes de usar. A mesma URL é aberta de novo após cada ação, o que evita o aviso de reenvio de formulário. Se ela tem `#`, a página é recarregada. O cookie é host-only (não compartilha entre subdomínios), mas vale para **todas as portas** do host: um override em `localhost:3000` também age em `localhost:4000`.
 
 O campo **Valor** aceita só dígitos (até 4, `0`–`9999`); caracteres inválidos são filtrados ao digitar. Ao tentar gravar um valor vazio ou não numérico, o campo e o rótulo ficam vermelhos.
 
@@ -61,6 +65,7 @@ Regras de iniciais do repo:
 
 - `meu-repo` → `mr`
 - `backend` → `ba`
+- `.github` → `gi`
 
 ## 📦 Instalação
 
@@ -89,7 +94,7 @@ O mesmo pacote funciona sem alterações em navegadores baseados em Chromium:
 |---|:---:|:---:|:---:|
 | Suporte | ✅ | ❌ | ❌ |
 
-Requer **Manifest V3** e APIs `chrome.browsingData`, `chrome.scripting`, `chrome.tabs` e `chrome.cookies`. Navegadores Chromium recentes (Chrome **88+**) são suportados.
+Requer **Manifest V3** e as APIs `chrome.browsingData`, `chrome.scripting`, `chrome.tabs` e `chrome.cookies`. Navegadores Chromium recentes (Chrome **102+**) são suportados.
 
 ### Sistemas operacionais
 
@@ -128,12 +133,10 @@ Para comandos GitHub, abra a issue antes de usar a extensão.
 | Permissão | Motivo |
 |-----------|--------|
 | `browsingData` | Limpar IndexedDB e outros dados por origin |
-| `activeTab` | Acessar a aba ativa |
+| `activeTab` | Ler o endereço da aba ativa e executar script nela, só depois de abrir o popup |
 | `scripting` | Ler título da issue e limpar `sessionStorage` |
-| `tabs` | Redirecionar/recarregar a aba, detectar navegação para atualizar o badge |
 | `cookies` | Definir/remover/observar o cookie `@DEV:USER_ID_OVERRIDE` |
-| `https://github.com/*` | Executar script em páginas de issues do GitHub |
-| `http://*/*`, `https://*/*` (opcional) | Cookie `@DEV:USER_ID_OVERRIDE` — pedida por site ao usar |
+| `http://*/*`, `https://*/*` (opcional) | Cookie `@DEV:USER_ID_OVERRIDE` e badge — pedida por site ao usar, para todas as portas do host |
 
 ## 📁 Estrutura do projeto
 
@@ -145,12 +148,20 @@ dev-toolbox-extension/
 ├── popup.css             # Estilos (Chrome / Material tokens, light/dark)
 ├── popup.js              # Lógica dos comandos
 ├── shared-constants.js   # Constantes compartilhadas entre popup e background
+├── url-utils.js          # Leitura de URLs e nomes de branch, compartilhada entre popup e background
+├── tests/                # Testes das funções compartilhadas
 ├── icon16.png
 ├── icon48.png
 └── icon128.png
 ```
 
 ## 🛠️ Desenvolvimento
+
+Os testes rodam com o Node.js, sem instalar nada:
+
+```bash
+node --test tests/*.spec.mjs
+```
 
 Após alterar arquivos, clique em **Recarregar** em `chrome://extensions` na página da extensão. Alterações em `background.js` exigem esse mesmo passo — o service worker não recarrega sozinho.
 

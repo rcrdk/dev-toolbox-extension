@@ -6,10 +6,11 @@ Project context is in `.claude/rules/project.md`. Shared rules are in `.claude/r
 
 ## Commands
 
-There are no scripts or automated tests. To check the syntax:
+There is nothing to install:
 
 ```bash
-for file in *.js; do node --check "$file"; done
+for file in *.js; do node --check "$file"; done  # Syntax
+node --test tests/*.spec.mjs                      # Tests of the shared functions
 ```
 
 To try a change, open `chrome://extensions`, load this folder with **Load unpacked**, and click **Reload** after each edit.
@@ -20,6 +21,7 @@ To try a change, open `chrome://extensions`, load this folder with **Load unpack
 - `popup.html`, `popup.css`, `popup.js`: interface and commands
 - `background.js`: badge of active overrides
 - `shared-constants.js`: constants used by the popup and the service worker
+- `url-utils.js`: URL parsing and branch names, used by both and covered by `tests/`
 
 ## Docs
 
