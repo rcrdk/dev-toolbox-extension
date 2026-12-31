@@ -10,7 +10,7 @@ There is nothing to install:
 
 ```bash
 for file in *.js; do node --check "$file"; done  # Syntax
-node --test tests/*.spec.mjs                      # Tests of the shared functions and texts
+node --test tests/*.spec.mjs                      # All tests
 ```
 
 To try a change, open `chrome://extensions`, load this folder with **Load unpacked**, and click **Reload** after each edit.
